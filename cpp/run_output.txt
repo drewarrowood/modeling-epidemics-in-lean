@@ -1,0 +1,57 @@
+=== ross_static
+coefficient N'r/(f f') =  6.5592960E-09
+   b' (/min)      B            C          critical BC
+  1.00E-04  4.06400E+00  1.61400E-01  6.55930E-01
+  5.00E-05  8.12800E+00  3.22800E-01  2.62372E+00
+  2.00E-05  2.03200E+01  8.07000E-01  1.63982E+01
+  1.00E-05  4.06400E+01  1.61400E+00  6.55930E+01
+   A      z/p  at b'=1e-4
+  0.00  -4.06400
+  1.00   0.29625
+  2.00   0.62185
+  3.00   0.74147
+  4.00   0.80359
+  5.00   0.84165
+=== generations
+  n   q=0.8       q=1.25      SIS b=.08    SIS b=.30
+  0    100.0000    100.0000    0.200000    0.010000
+ 10     10.7374    931.3226    0.141919    0.058116
+ 20      1.1529   8673.6174    0.104745    0.258372
+ 30      0.1238  80779.3567    0.079333    0.554003
+ 40      0.0133 752316.3845    0.061176    0.651850
+q=0.8 sequence non-increasing (Lean: gen_antitone): T
+SIS beta<=gamma non-increasing (Lean: sis_antitone): T
+endemic fixed point 1-gamma/beta (beta=0.30):  0.666667
+sum of q=0.8 generations 0..39, bound I0/(1-q)=500:499.933539
+=== sir
+S0*beta/gamma =   1.9980
+t=  20.0 RK4  0.792755  0.091625  0.115620  Euler  0.827278  0.078894  0.093827
+t=  40.0 RK4  0.246474  0.053777  0.699748  Euler  0.242423  0.059902  0.697674
+t=  60.0 RK4  0.205023  0.003161  0.791816  Euler  0.197616  0.002958  0.799426
+t=  80.0 RK4  0.202957  0.000163  0.796880  Euler  0.195779  0.000126  0.804095
+t= 100.0 RK4  0.202852  0.000008  0.797140  Euler  0.195702  0.000005  0.804293
+t= 120.0 RK4  0.202846  0.000000  0.797153  Euler  0.195699  0.000000  0.804301
+RK4 peak I =  0.153925 at t =   27.0
+RK4 final R(120) =  0.797153
+max |S+I+R-1| (Lean: total_const)  =  4.441E-16
+max |V(t)-V(0)| (Lean: V_const)     =  1.494E-08
+Euler final R(120) =  0.804301
+final size: V(0)   = S0+I0-(g/b)ln S0 =  1.00050025
+final size: V(120) (I ~ 0, S = S_inf) =  1.00050024
+=== rossmac
+critical density r mu/(a^2 b c) =    0.22222
+m= 0.15  R0=  0.6750  x(600)=  0.000006  x* formula=  0.000000
+m= 1.00  R0=  4.5000  x(600)=  0.583333  x* formula=  0.583333
+b'^2 dependence: R0 at a, a/2, a/4 (m=1):
+    4.5000    1.1250    0.2812
+=== limits
+ share q   w1    w2    E[w]   E[w^2]  factor  R0(hom=0.8)
+   0.50  1.500  0.500  1.0000  1.2500   1.250     1.000
+   0.20  3.000  0.500  1.0000  2.0000   2.000     1.600
+   0.20  4.000  0.250  1.0000  3.2500   3.250     2.600
+   0.05 10.000  0.526  1.0000  5.2632   5.263     4.211
+ratio of (HBI)^2 relative to the first row (same mosquito density, same cycle length):
+An. stephensi, Chennai 2014               0.009         1.0
+An. stephensi, North Goa 2021-23          0.060        44.4
+An. stephensi, Barmer 2021-23             0.620      4745.7
+An. fluviatilis S, Sundargarh 1992-94     0.910     10223.5

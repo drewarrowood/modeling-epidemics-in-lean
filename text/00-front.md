@@ -1,6 +1,6 @@
 ---
 title: "Modeling Epidemics in Lean"
-subtitle: "A short monograph on threshold models, Lean 4 and Mathlib, with Fortran for the arithmetic"
+subtitle: "A short monograph on threshold models, Lean 4 and Mathlib, with Fortran and C++ for the arithmetic"
 author: "Ronald Ross (a working likeness), for Drew Arrowood"
 date: "December 2026 — first seating; errata welcome"
 ---
@@ -25,11 +25,13 @@ R. R.
 
 The book teaches two things at once: the mathematics of a few classical epidemic models, and the Lean 4 proof assistant with its library Mathlib, in which that mathematics can be stated and *checked by a computer*. No previous Lean is assumed. Each chapter introduces a model, a little more Lean, and a few theorems, all proved in full.
 
-Three tools divide the labour.
+Four tools divide the labour.
 
 * **Lean 4 + Mathlib** is used for definitions and proofs. Every Lean listing in the text is cut automatically from the files in `EpiLean/`, which build with `lake build` and contain no `sorry` (Lean's placeholder for a missing proof). Exercises, which do contain `sorry`, live in a separate file, `Exercises/Exercises.lean`, outside the default build; their solutions in `Exercises/Solutions.lean` are built.
-* **Fortran 2008** (gfortran) is used for every numerical calculation: iterating difference equations, integrating the SIR equations, producing tables. The sources are in `fortran/`, the printed outputs in the text are pasted from `fortran/run_output.txt`, and the figures are drawn by gnuplot from the Fortran data files.
-* **An Excel workbook**, `epidemics-workbook.xlsx`, repeats the main calculations with live formulas so that you can change a parameter and watch the threshold move. Its four sheets are referred to as *Sheet Ross1911*, *Sheet MosquitoMan*, *Sheet SIR* and *Sheet R0_Macdonald*. It was recalculated with LibreOffice and agrees with the Fortran output to the seven decimals the Fortran prints (Chapter 6, §6.6).
+* **Fortran 2008** (gfortran) and **C++17** (g++, standard library only) are used for every numerical calculation: iterating difference equations, integrating the SIR equations, producing tables. The same five programs are written in both languages, in `fortran/` and `cpp/`, and they print in the same format. The figures are drawn by gnuplot from the Fortran data files. Listings in the text are cut automatically from the real sources; the printed output shown is from `fortran/run_output.txt` (the C++ output is identical; see Chapter 6, §6.6).
+* **An Excel workbook**, `epidemics-workbook.xlsx`, repeats the main calculations with live formulas so that you can change a parameter and watch the threshold move. Its four sheets are referred to as *Sheet Ross1911*, *Sheet MosquitoMan*, *Sheet SIR* and *Sheet R0_Macdonald*. It was recalculated with LibreOffice and agrees with both the Fortran and the C++ output to the seven decimals those programs print (Chapter 6, §6.6).
+
+> *Ross:* A calculation is a calculation, whether one writes it in the idiom of the engineer or in a later dialect of the same arithmetic. I liked two independent clerks to go over the same figures. If they disagree, one of them has slipped.
 
 Asides in the author's voice are set as quotations, like the preface. Everything else is ordinary modern exposition.
 

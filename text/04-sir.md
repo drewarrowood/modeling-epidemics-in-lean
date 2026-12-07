@@ -4,7 +4,7 @@ In 1927 W. O. Kermack and A. G. McKendrick published "A contribution to the math
 
 On Ross's own shelf there is a link. His 1916 paper and the two 1917 parts with Hilda Hudson set up differential equations for what they call "happenings" (an infection, or any event that passes between individuals), and the contents of Part II include sections on a "Hypometric Happening" and an "Isometric Happening", that is, outbreaks below and at a critical level. We have not read those papers through, and we say no more about their content here.
 
-The Lean file is `EpiLean/SIR.lean`, the Fortran `fortran/sir.f90`, the workbook *Sheet SIR*.
+The Lean file is `EpiLean/SIR.lean`, the Fortran `fortran/sir.f90`, the C++ `cpp/sir.cpp`, the workbook *Sheet SIR*.
 
 ## The equations
 
@@ -81,13 +81,21 @@ Once $S$ has fallen below $\gamma/\beta$, it stays below (because $S$ is decreas
 
 These two results together give the shape of every SIR epidemic: $I$ rises while $S > \gamma/\beta$, peaks when $S = \gamma/\beta$, and declines thereafter. The quantity $\beta/\gamma$ is the expected number of infections caused by one case in a wholly susceptible population; calling it $R_0$ is a later convention (Chapter 5).
 
-## Numerical integration in Fortran
+## Numerical integration in Fortran and C++
 
-The Lean theorems are about exact solutions. To compute one we integrate numerically with the classical fourth-order Runge–Kutta method (RK4), and, for comparison with the workbook, with the simple Euler method. The state is an array `y(3)` = $(S, I, R)$ and the right-hand side is an array-valued `pure` function:
+The Lean theorems are about exact solutions. To compute one we integrate numerically with the classical fourth-order Runge–Kutta method (RK4), and, for comparison with the workbook, with the simple Euler method. In Fortran the state is an array `y(3)` = $(S, I, R)$ and the right-hand side is an array-valued `pure` function:
 
 {{fortran sir.f90 lines 17-26}}
 
 {{fortran sir.f90 lines 35-46}}
+
+In C++ the same integrator is a small template, `rk4`, whose right-hand side is a lambda, and the rates sit in a `Params` struct:
+
+{{cpp sir.cpp lines 10-24}}
+
+{{cpp sir.cpp lines 30-40}}
+
+{{cpp sir.cpp lines 58-60}}
 
 With $\beta = 0.5$, $\gamma = 0.25$ per day, $S_0 = 0.999$, $I_0 = 0.001$ and step $0.5$ days for 120 days:
 

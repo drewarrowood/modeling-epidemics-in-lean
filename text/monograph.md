@@ -1,6 +1,6 @@
 ---
 title: "Modeling Epidemics in Lean"
-subtitle: "A short monograph on threshold models, Lean 4 and Mathlib, with Fortran for the arithmetic"
+subtitle: "A short monograph on threshold models, Lean 4 and Mathlib, with Fortran and C++ for the arithmetic"
 author: "Ronald Ross (a working likeness), for Drew Arrowood"
 date: "December 2026 — first seating; errata welcome"
 ---
@@ -25,11 +25,13 @@ R. R.
 
 The book teaches two things at once: the mathematics of a few classical epidemic models, and the Lean 4 proof assistant with its library Mathlib, in which that mathematics can be stated and *checked by a computer*. No previous Lean is assumed. Each chapter introduces a model, a little more Lean, and a few theorems, all proved in full.
 
-Three tools divide the labour.
+Four tools divide the labour.
 
 * **Lean 4 + Mathlib** is used for definitions and proofs. Every Lean listing in the text is cut automatically from the files in `EpiLean/`, which build with `lake build` and contain no `sorry` (Lean's placeholder for a missing proof). Exercises, which do contain `sorry`, live in a separate file, `Exercises/Exercises.lean`, outside the default build; their solutions in `Exercises/Solutions.lean` are built.
-* **Fortran 2008** (gfortran) is used for every numerical calculation: iterating difference equations, integrating the SIR equations, producing tables. The sources are in `fortran/`, the printed outputs in the text are pasted from `fortran/run_output.txt`, and the figures are drawn by gnuplot from the Fortran data files.
-* **An Excel workbook**, `epidemics-workbook.xlsx`, repeats the main calculations with live formulas so that you can change a parameter and watch the threshold move. Its four sheets are referred to as *Sheet Ross1911*, *Sheet MosquitoMan*, *Sheet SIR* and *Sheet R0_Macdonald*. It was recalculated with LibreOffice and agrees with the Fortran output to the seven decimals the Fortran prints (Chapter 6, §6.6).
+* **Fortran 2008** (gfortran) and **C++17** (g++, standard library only) are used for every numerical calculation: iterating difference equations, integrating the SIR equations, producing tables. The same five programs are written in both languages, in `fortran/` and `cpp/`, and they print in the same format. The figures are drawn by gnuplot from the Fortran data files. Listings in the text are cut automatically from the real sources; the printed output shown is from `fortran/run_output.txt` (the C++ output is identical; see Chapter 6, §6.6).
+* **An Excel workbook**, `epidemics-workbook.xlsx`, repeats the main calculations with live formulas so that you can change a parameter and watch the threshold move. Its four sheets are referred to as *Sheet Ross1911*, *Sheet MosquitoMan*, *Sheet SIR* and *Sheet R0_Macdonald*. It was recalculated with LibreOffice and agrees with both the Fortran and the C++ output to the seven decimals those programs print (Chapter 6, §6.6).
+
+> *Ross:* A calculation is a calculation, whether one writes it in the idiom of the engineer or in a later dialect of the same arithmetic. I liked two independent clerks to go over the same figures. If they disagree, one of them has slipped.
 
 Asides in the author's voice are set as quotations, like the preface. Everything else is ordinary modern exposition.
 
@@ -379,7 +381,26 @@ program ross_static
   open(newunit=u, file='ross_static.dat', status='replace')
 ```
 
-Its output:
+The C++ program `cpp/ross_static.cpp` packages those constants in a `struct` and does the same arithmetic:
+
+```cpp
+struct RossConstants {
+    double Np = 0.0001016;    // N'
+    double r  = 0.00000538;
+    double f  = 0.25;
+    double fp = 1.0 / 3.0;    // f'
+
+    double B(double b) const { return Np / (b * f); }
+    double C(double b) const { return r / (b * fp); }
+    double critical(double b) const { return B(b) * C(b); }
+    double coefficient() const { return Np * r / (f * fp); }
+    double prevalence(double A, double b) const {
+        return (A - critical(b)) / (A + C(b));
+    }
+};
+```
+
+The two programs print in the same format, and their output is identical:
 
 ```text
 coefficient N'r/(f f') =  6.5592960E-09
@@ -612,9 +633,9 @@ theorem endemic_pos_iff {β γ : ℝ} (hβ : 0 < β) : 0 < 1 - γ / β ↔ γ < 
   rw [sub_pos, div_lt_one hβ]
 ```
 
-## The same models in Fortran
+## The same models in Fortran and C++
 
-The Lean theorems say what *must* happen. To see what *does* happen for particular numbers, we iterate in Fortran. The main loop is a direct transcription of the recursions; the SIS step is a `pure` internal function:
+The Lean theorems say what *must* happen. To see what *does* happen for particular numbers, we iterate in Fortran and again in C++. The main loop is a direct transcription of the recursions; the SIS step is a `pure` internal function in Fortran and an ordinary function in C++:
 
 ```fortran
   lo(0) = 100.0_dp; hi(0) = 100.0_dp; s1(0) = 0.2_dp; s2(0) = 0.01_dp
@@ -636,7 +657,28 @@ contains
   end function sis
 ```
 
-The program also tests, with Fortran's whole-array comparison `all(lo(1:) <= lo(:nmax-1))`, that the sub-threshold sequences never increase. Output:
+```cpp
+double sis(double beta, double x) {
+    return x + h * (beta * x * (1.0 - x) - gam * x);
+}
+
+int main() {
+    std::array<double, nmax + 1> lo{}, hi{}, s1{}, s2{};
+    lo[0] = 100.0;
+    hi[0] = 100.0;
+    s1[0] = 0.2;
+    s2[0] = 0.01;
+    for (int n = 0; n < nmax; ++n) {
+        lo[n + 1] = 0.8 * lo[n];
+        hi[n + 1] = 1.25 * hi[n];
+        s1[n + 1] = sis(0.08, s1[n]);
+        s2[n + 1] = sis(0.30, s2[n]);
+    }
+    const bool mono_lo = std::is_sorted(lo.begin(), lo.end(), std::greater_equal<double>{});
+    const bool mono_s1 = std::is_sorted(s1.begin(), s1.end(), std::greater_equal<double>{});
+```
+
+The Fortran program also tests, with the whole-array comparison `all(lo(1:) <= lo(:nmax-1))`, that the sub-threshold sequences never increase; the C++ does the same with `std::is_sorted`. The two programs print in the same format, and their output is identical:
 
 ```text
   n   q=0.8       q=1.25      SIS b=.08    SIS b=.30
@@ -655,7 +697,7 @@ Each line ties back to a theorem. With $q = 0.8$ the cases fall by a factor of a
 
 ![Left: the linear generation model below and above threshold (log scale). Right: discrete SIS, $\gamma = 0.1$, $h = 1$. Computed by `generations.f90`.](../figures/generations.pdf){width=100%}
 
-Notice the division of labour. Fortran's `T` for "non-increasing" is a check of 40 particular numbers in floating point; the Lean theorem is a statement about every $n$, every admissible $\beta \le \gamma$ and every starting value, in exact arithmetic. The Fortran run cannot prove the theorem, but it can catch a theorem that was stated wrongly: if the simulation had risen, the hypotheses would have to be wrong somewhere.
+Notice the division of labour. The compiled programs' `T` for "non-increasing" is a check of 40 particular numbers in floating point; the Lean theorem is a statement about every $n$, every admissible $\beta \le \gamma$ and every starting value, in exact arithmetic. The numerical run cannot prove the theorem, but it can catch a theorem that was stated wrongly: if the simulation had risen, the hypotheses would have to be wrong somewhere.
 
 *Sheet MosquitoMan* of the workbook iterates a two-population version of the same idea (humans and mosquitoes), which we will meet properly in Chapter 5.
 
@@ -670,7 +712,7 @@ In 1927 W. O. Kermack and A. G. McKendrick published "A contribution to the math
 
 On Ross's own shelf there is a link. His 1916 paper and the two 1917 parts with Hilda Hudson set up differential equations for what they call "happenings" (an infection, or any event that passes between individuals), and the contents of Part II include sections on a "Hypometric Happening" and an "Isometric Happening", that is, outbreaks below and at a critical level. We have not read those papers through, and we say no more about their content here.
 
-The Lean file is `EpiLean/SIR.lean`, the Fortran `fortran/sir.f90`, the workbook *Sheet SIR*.
+The Lean file is `EpiLean/SIR.lean`, the Fortran `fortran/sir.f90`, the C++ `cpp/sir.cpp`, the workbook *Sheet SIR*.
 
 ## The equations
 
@@ -824,9 +866,9 @@ theorem I_falling_of (sol : Solution β γ) (hβ : 0 < β) (t : ℝ)
 
 These two results together give the shape of every SIR epidemic: $I$ rises while $S > \gamma/\beta$, peaks when $S = \gamma/\beta$, and declines thereafter. The quantity $\beta/\gamma$ is the expected number of infections caused by one case in a wholly susceptible population; calling it $R_0$ is a later convention (Chapter 5).
 
-## Numerical integration in Fortran
+## Numerical integration in Fortran and C++
 
-The Lean theorems are about exact solutions. To compute one we integrate numerically with the classical fourth-order Runge–Kutta method (RK4), and, for comparison with the workbook, with the simple Euler method. The state is an array `y(3)` = $(S, I, R)$ and the right-hand side is an array-valued `pure` function:
+The Lean theorems are about exact solutions. To compute one we integrate numerically with the classical fourth-order Runge–Kutta method (RK4), and, for comparison with the workbook, with the simple Euler method. In Fortran the state is an array `y(3)` = $(S, I, R)$ and the right-hand side is an array-valued `pure` function:
 
 ```fortran
   do n = 1, nsteps
@@ -854,6 +896,46 @@ contains
     real(dp), intent(in) :: z(3)
     V = z(1) + z(2) - gam/beta*log(z(1))
   end function V
+```
+
+In C++ the same integrator is a small template, `rk4`, whose right-hand side is a lambda, and the rates sit in a `Params` struct:
+
+```cpp
+using State = std::array<double, 3>;
+
+State operator+(State a, State b) { return {a[0] + b[0], a[1] + b[1], a[2] + b[2]}; }
+State operator*(double c, State a) { return {c * a[0], c * a[1], c * a[2]}; }
+
+// One classical fourth-order Runge-Kutta step.  `rhs` is any callable
+// State -> State (a lambda in main).
+template <typename F>
+State rk4(F const& rhs, State const& y, double dt) {
+    const State k1 = rhs(y);
+    const State k2 = rhs(y + (0.5 * dt) * k1);
+    const State k3 = rhs(y + (0.5 * dt) * k2);
+    const State k4 = rhs(y + dt * k3);
+    return y + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+}
+```
+
+```cpp
+    struct Params { double beta, gamma; };
+    const Params p{beta, gam};
+
+    auto rhs = [p](State z) -> State {
+        return {-p.beta * z[0] * z[1],
+                p.beta * z[0] * z[1] - p.gamma * z[1],
+                p.gamma * z[1]};
+    };
+    auto V = [p](State z) {
+        return z[0] + z[1] - (p.gamma / p.beta) * std::log(z[0]);
+    };
+```
+
+```cpp
+    for (int n = 1; n <= nsteps; ++n) {
+        y = rk4(rhs, y, dt);
+        ye = ye + dt * rhs(ye);
 ```
 
 With $\beta = 0.5$, $\gamma = 0.25$ per day, $S_0 = 0.999$, $I_0 = 0.001$ and step $0.5$ days for 120 days:
@@ -892,7 +974,7 @@ Exercise 4.1: a one-line consequence of conservation. Then, harder (not in the e
 
 This chapter is entirely on the second shelf. George Macdonald (1903–1967), in papers of the early 1950s and in his book *The Epidemiology and Control of Malaria* (1957), recast Ross's threshold as a *reproduction rate*: the number of new infections that arise, in a population with no immunity, from one infection, after the full cycle through the mosquito. It is from this line of work, joined later by the general theory of the reproduction number for structured populations, that the symbol $R_0$ and its control arguments come. Neither Macdonald's 1952 paper nor his 1957 book is on the house shelf (the paper has no free text, and the book is still in copyright). What we say about Macdonald is therefore taken from the open-access history by Smith et al. (2012), which is on the shelf, and the model below is a modern textbook model in the Ross–Macdonald family, not a transcription of Macdonald's pages. In particular we leave out the factor $e^{-\mu n}$ (the probability that a mosquito survives the parasite's incubation period of $n$ days), which Macdonald included and which makes mosquito survival matter even more than it does here.
 
-The Lean file is `EpiLean/RossMacdonald.lean`, the Fortran `fortran/rossmac.f90`, the workbook *Sheet MosquitoMan* and *Sheet R0_Macdonald*.
+The Lean file is `EpiLean/RossMacdonald.lean`, the Fortran `fortran/rossmac.f90`, the C++ `cpp/rossmac.cpp`, the workbook *Sheet MosquitoMan* and *Sheet R0_Macdonald*.
 
 ## The model
 
@@ -1129,6 +1211,38 @@ Read `ngm_eigen` as: the vector $(\sqrt u, \sqrt v)$ is multiplied by $\sqrt{uv}
   end do
 ```
 
+The C++ program keeps the same rates in a `Params` struct, which also knows $R_0$ and the endemic formula `xStar` from Chapter 5's Lean file, and takes the same Euler step:
+
+```cpp
+struct Params {
+    double a = 0.3;     // bites on humans per mosquito per day
+    double b = 0.5;     // mosquito -> human infection probability
+    double c = 0.5;     // human -> mosquito infection probability
+    double r = 0.05;    // human recovery per day
+    double mu = 0.1;    // mosquito death per day
+    double h = 1.0;     // step (days)
+
+    double R0(double m) const { return m * a * a * b * c / (r * mu); }
+    double critical_m() const { return r * mu / (a * a * b * c); }
+    double x_star(double m) const {
+        return (m * a * a * b * c - r * mu) / (a * c * (r + m * a * b));
+    }
+};
+```
+
+```cpp
+    for (int n = 1; n <= nsteps; ++n) {
+        for (int k = 0; k < 2; ++k) {
+            const double xn = x[k] + p.h * (ms[k] * p.a * p.b * y[k] * (1.0 - x[k]) - p.r * x[k]);
+            y[k] = y[k] + p.h * (p.a * p.c * x[k] * (1.0 - y[k]) - p.mu * y[k]);
+            x[k] = xn;
+        }
+        write_row(n);
+    }
+```
+
+The two programs print in the same format, and their output is identical:
+
 ```text
 critical density r mu/(a^2 b c) =    0.22222
 m= 0.15  R0=  0.6750  x(600)=  0.000006  x* formula=  0.000000
@@ -1148,7 +1262,7 @@ Exercise 5.1: doubling the mosquito density doubles the product. What does it do
 
 # What the proofs prove, and what they do not
 
-Every theorem in this book is a conditional: *if* the quantities obey these equations with these signs, *then* the threshold behaves so. Lean has checked the "then" with a thoroughness no referee can match. It has not checked, and cannot check, the "if". This last chapter is about the gap between the two. The Lean file is `EpiLean/Limits.lean`; the Fortran `fortran/limits.f90`.
+Every theorem in this book is a conditional: *if* the quantities obey these equations with these signs, *then* the threshold behaves so. Lean has checked the "then" with a thoroughness no referee can match. It has not checked, and cannot check, the "if". This last chapter is about the gap between the two. The Lean file is `EpiLean/Limits.lean`; the Fortran `fortran/limits.f90`; the C++ `cpp/limits.cpp`.
 
 ## What Lean has verified
 
@@ -1172,7 +1286,7 @@ Concretely, `lake build` has checked that:
 * **That the equations describe malaria, or any disease.** The SIR structure in Chapter 4 is a hypothesis; Lean would accept equally well a structure describing the spread of rumours.
 * **That the parameters are right.** Ross's constants are, in his words, probable estimates. Ours in Chapters 3–5 are illustrative. Fitting a model to data, and saying how uncertain the fit is, is statistics, and none of it is here.
 * **That the definitions mean what we say they mean.** If `prevalence` had a typing error, the theorems would be true theorems about the wrong function. The only defence is to read the definitions, which is why they are short and why we printed them.
-* **The Fortran.** The numerical programs are checked against the theorems (a sub-threshold run must decline, an invariant must stay put, the equilibrium must match `xStar`) and against an independent implementation in the workbook. That is testing, not proof.
+* **The Fortran and the C++.** The numerical programs are checked against the theorems (a sub-threshold run must decline, an invariant must stay put, the equilibrium must match `xStar`), against each other, and against an independent implementation in the workbook. That is testing, not proof.
 * **Some quirks of the formal language.** In Lean, `x / 0 = 0`. Our theorems carry hypotheses such as `0 < C` exactly so that no conclusion depends on that convention, but a careless statement could.
 
 > *Ross:* A proof in this machine is like a well-made dissection: it shows you without doubt what is in the stomach of the mosquito you caught. It does not tell you that you caught the right mosquito.
@@ -1231,7 +1345,7 @@ theorem hidden_epidemic :
   norm_num
 ```
 
-A district whose homogeneous $R_0$ is computed as $0.8$, and is reported as below threshold, can sustain transmission if a fifth of its people take bites at three times the average rate. `limits.f90` tabulates a few such cases, all with mean weight one:
+A district whose homogeneous $R_0$ is computed as $0.8$, and is reported as below threshold, can sustain transmission if a fifth of its people take bites at three times the average rate. `limits.f90` and `cpp/limits.cpp` tabulate a few such cases, all with mean weight one:
 
 ```fortran
   print '(a)', ' share q   w1    w2    E[w]   E[w^2]  factor  R0(hom=0.8)'
@@ -1242,6 +1356,22 @@ A district whose homogeneous $R_0$ is computed as $0.8$, and is reported as belo
      print '(f7.2,2f7.3,2f8.4,f8.3,f10.3)', q, w1, w2, Ew, Ew2, Ew2/Ew**2, 0.8_dp*Ew2/Ew**2
   end do
 ```
+
+```cpp
+    for (int i = 0; i < 4; ++i) {
+        const double q = qs[i], w1 = w1s[i];
+        const double w2 = (1.0 - q * w1) / (1.0 - q);    // keeps E[w] = 1
+        const double Ew = q * w1 + (1.0 - q) * w2;
+        const double Ew2 = q * w1 * w1 + (1.0 - q) * w2 * w2;
+        std::cout << std::setprecision(2) << std::setw(7) << q
+                  << std::setprecision(3) << std::setw(7) << w1 << std::setw(7) << w2
+                  << std::setprecision(4) << std::setw(8) << Ew << std::setw(8) << Ew2
+                  << std::setprecision(3) << std::setw(8) << (Ew2 / (Ew * Ew))
+                  << std::setw(10) << (0.8 * Ew2 / (Ew * Ew)) << "\n";
+    }
+```
+
+The two programs print in the same format, and their output is identical:
 
 ```text
  share q   w1    w2    E[w]   E[w^2]  factor  R0(hom=0.8)
@@ -1256,7 +1386,7 @@ An. stephensi, Barmer 2021-23             0.620      4745.7
 An. fluviatilis S, Sundargarh 1992-94     0.910     10223.5
 ```
 
-The first table is the heterogeneity factor; the second we come to below. A small, heavily bitten group (5% of people at ten times the mean) multiplies $R_0$ by more than five. Lean proved only that the factor is at least one; the Fortran shows how large it can be.
+The first table is the heterogeneity factor; the second we come to below. (The C++ output is the same.) A small, heavily bitten group (5% of people at ten times the mean) multiplies $R_0$ by more than five. Lean proved only that the factor is at least one; the Fortran shows how large it can be.
 
 ## The biting factor must be measured where you are
 
@@ -1285,22 +1415,45 @@ What these numbers mean for thresholds is the lesson of this chapter. A national
 
 > *Ross:* My critical value was a number of mosquitoes per man. In Chennai, or Barmer, or anywhere else, someone must still go out with a net and a needle and count them, and find out whom they bite. The mathematics tells you what to count; it does not do the counting.
 
-## The workbook check
+## The three-way check
 
-The companion workbook `epidemics-workbook.xlsx` computes the main quantities of Chapters 2–5 with live spreadsheet formulas (4,297 formula cells, editable yellow inputs, charts on sheets 1–3). It was recalculated with LibreOffice in headless mode, with no error cells, and its values compared with the Fortran output:
+The companion workbook `epidemics-workbook.xlsx` computes the main quantities of Chapters 2–5 with live spreadsheet formulas (4,297 formula cells, editable yellow inputs, charts on sheets 1–3). It was recalculated with LibreOffice in headless mode, with no error cells. The Fortran and C++ programs were then compared with each other and with the workbook:
 
 ```text
-Ross1911 BC(b'=1e-4)  xlsx=0.6559296  fortran=0.6559296
-Ross1911 BC(b'=1e-5)  xlsx=65.59296  fortran=65.59296
-Coefficient           xlsx=6.5592960e-09 fortran=6.5592960e-09
-MosquitoMan x(600) high m xlsx=0.583333 fortran=0.583333 x*=0.583333; max |diff| high=5.00e-08 low=4.99e-08
-R0 low/high xlsx = 0.6750 / 4.5000
-SIR Euler: final R xlsx=0.804301 fortran=0.804301 ; max |diff| over all S,I,R = 5.00e-08 ; S0*beta/gamma=1.9980
-SIR Euler peak I xlsx=0.158542 ; V start 1.000500 end 1.011289
-R0_Macdonald: R0=4.5000 sqrt=2.1213 x*=0.583333 ; ratios [1, 0.4444, 0.25, 0.1111, 0.0625]
+C++ vs Fortran (same algorithms, IEEE double)
+
+run_output.txt: identical (byte-for-byte)
+
+Data files, parsed as floats:
+  ross_static.dat   101 rows, max |C++ − Fortran| = 0
+  generations.dat    41 rows, max |C++ − Fortran| = 0
+  sir.dat           241 rows, max |C++ − Fortran| = 0
+  rossmac.dat       601 rows, max |C++ − Fortran| = 0
+
+Key values (C++ = Fortran):
+  coefficient N'r/(f f')          6.5592960E-09
+  critical BC at b' = 1e-4        0.6559296
+  critical BC at b' = 1e-5        65.59296
+  sum of q=0.8 generations 0..39  499.933539  (< 500)
+  S0*beta/gamma                   1.9980
+  RK4 peak I                      0.153925 at t = 27.0
+  RK4 final R(120)                0.797153
+  Euler final R(120)              0.804301
+  x* and x(600) at m = 1          0.583333
+  R0 at m = 0.15 / m = 1          0.6750 / 4.5000
+  R0 at a, a/2, a/4 (m = 1)       4.5000, 1.1250, 0.2812
+
+Largest |C++ − Fortran| over all printed and data-file numbers: 0
+  (the two programs produced identical output files)
+
+Three-way with Excel (epidemics-workbook.xlsx, LibreOffice recalc):
+  The workbook matches the compiled output to the seven decimals those
+  files print. The largest |xlsx − Fortran| (hence |xlsx − C++|) is
+  5.00e-08, which is the rounding of the seven-decimal output files.
+  See workbook/check_vs_fortran.txt.
 ```
 
-All differences are at or below $5 \times 10^{-8}$, which is the rounding of the seven-decimal Fortran output files. Two independent implementations, one compiled and one a spreadsheet, agree; and both agree with the closed forms that Lean proved.
+The two compiled programs agree exactly, down to the last printed digit and every row of the data files. The workbook agrees with both of them to the seven decimals those files print; the remaining difference, $5 \times 10^{-8}$, is that rounding. Three independent implementations, in two compiled languages and a spreadsheet, agree, and all three agree with the closed forms that Lean proved.
 
 ## Exercise
 

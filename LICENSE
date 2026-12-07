@@ -4,7 +4,7 @@ This repository uses two licences.
   and the figures in figures/): Creative Commons Attribution 4.0 International
   (CC BY 4.0). See LICENSE-CC-BY-4.0.txt.
 
-- Code (Lean sources in EpiLean/ and Exercises/, Fortran sources and Makefile
+- Code (Lean sources in EpiLean/ and Exercises/, Fortran and C++ sources, Makefiles
   in fortran/, Python scripts in text/ and workbook/, and the live formulas
   of epidemics-workbook.xlsx): the MIT License. See LICENSE-MIT.txt.
 

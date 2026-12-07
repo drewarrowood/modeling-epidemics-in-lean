@@ -26,3 +26,12 @@ build_output.txt
 *.synctex.gz
 .DS_Store
 *~
+
+# C++ build artefacts (keep sources, Makefile, run_output.txt, check_vs_fortran.txt)
+cpp/ross_static
+cpp/generations
+cpp/sir
+cpp/rossmac
+cpp/limits
+cpp/*.dat
+cpp/*.o

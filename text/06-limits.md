@@ -1,6 +1,6 @@
 # What the proofs prove, and what they do not
 
-Every theorem in this book is a conditional: *if* the quantities obey these equations with these signs, *then* the threshold behaves so. Lean has checked the "then" with a thoroughness no referee can match. It has not checked, and cannot check, the "if". This last chapter is about the gap between the two. The Lean file is `EpiLean/Limits.lean`; the Fortran `fortran/limits.f90`.
+Every theorem in this book is a conditional: *if* the quantities obey these equations with these signs, *then* the threshold behaves so. Lean has checked the "then" with a thoroughness no referee can match. It has not checked, and cannot check, the "if". This last chapter is about the gap between the two. The Lean file is `EpiLean/Limits.lean`; the Fortran `fortran/limits.f90`; the C++ `cpp/limits.cpp`.
 
 ## What Lean has verified
 
@@ -20,7 +20,7 @@ Concretely, `lake build` has checked that:
 * **That the equations describe malaria, or any disease.** The SIR structure in Chapter 4 is a hypothesis; Lean would accept equally well a structure describing the spread of rumours.
 * **That the parameters are right.** Ross's constants are, in his words, probable estimates. Ours in Chapters 3–5 are illustrative. Fitting a model to data, and saying how uncertain the fit is, is statistics, and none of it is here.
 * **That the definitions mean what we say they mean.** If `prevalence` had a typing error, the theorems would be true theorems about the wrong function. The only defence is to read the definitions, which is why they are short and why we printed them.
-* **The Fortran.** The numerical programs are checked against the theorems (a sub-threshold run must decline, an invariant must stay put, the equilibrium must match `xStar`) and against an independent implementation in the workbook. That is testing, not proof.
+* **The Fortran and the C++.** The numerical programs are checked against the theorems (a sub-threshold run must decline, an invariant must stay put, the equilibrium must match `xStar`), against each other, and against an independent implementation in the workbook. That is testing, not proof.
 * **Some quirks of the formal language.** In Lean, `x / 0 = 0`. Our theorems carry hypotheses such as `0 < C` exactly so that no conclusion depends on that convention, but a careless statement could.
 
 > *Ross:* A proof in this machine is like a well-made dissection: it shows you without doubt what is in the stomach of the mosquito you caught. It does not tell you that you caught the right mosquito.
@@ -45,13 +45,17 @@ The practical consequence is that the homogeneous formula can only *under*state 
 
 {{lean Limits.lean theorem hidden_epidemic}}
 
-A district whose homogeneous $R_0$ is computed as $0.8$, and is reported as below threshold, can sustain transmission if a fifth of its people take bites at three times the average rate. `limits.f90` tabulates a few such cases, all with mean weight one:
+A district whose homogeneous $R_0$ is computed as $0.8$, and is reported as below threshold, can sustain transmission if a fifth of its people take bites at three times the average rate. `limits.f90` and `cpp/limits.cpp` tabulate a few such cases, all with mean weight one:
 
 {{fortran limits.f90 lines 13-19}}
 
+{{cpp limits.cpp lines 16-26}}
+
+The two programs print in the same format, and their output is identical:
+
 {{output limits}}
 
-The first table is the heterogeneity factor; the second we come to below. A small, heavily bitten group (5% of people at ten times the mean) multiplies $R_0$ by more than five. Lean proved only that the factor is at least one; the Fortran shows how large it can be.
+The first table is the heterogeneity factor; the second we come to below. (The C++ output is the same.) A small, heavily bitten group (5% of people at ten times the mean) multiplies $R_0$ by more than five. Lean proved only that the factor is at least one; the Fortran shows how large it can be.
 
 ## The biting factor must be measured where you are
 
@@ -80,13 +84,13 @@ What these numbers mean for thresholds is the lesson of this chapter. A national
 
 > *Ross:* My critical value was a number of mosquitoes per man. In Chennai, or Barmer, or anywhere else, someone must still go out with a net and a needle and count them, and find out whom they bite. The mathematics tells you what to count; it does not do the counting.
 
-## The workbook check
+## The three-way check
 
-The companion workbook `epidemics-workbook.xlsx` computes the main quantities of Chapters 2–5 with live spreadsheet formulas (4,297 formula cells, editable yellow inputs, charts on sheets 1–3). It was recalculated with LibreOffice in headless mode, with no error cells, and its values compared with the Fortran output:
+The companion workbook `epidemics-workbook.xlsx` computes the main quantities of Chapters 2–5 with live spreadsheet formulas (4,297 formula cells, editable yellow inputs, charts on sheets 1–3). It was recalculated with LibreOffice in headless mode, with no error cells. The Fortran and C++ programs were then compared with each other and with the workbook:
 
-{{include ../workbook/check_vs_fortran.txt}}
+{{include ../cpp/check_vs_fortran.txt}}
 
-All differences are at or below $5 \times 10^{-8}$, which is the rounding of the seven-decimal Fortran output files. Two independent implementations, one compiled and one a spreadsheet, agree; and both agree with the closed forms that Lean proved.
+The two compiled programs agree exactly, down to the last printed digit and every row of the data files. The workbook agrees with both of them to the seven decimals those files print; the remaining difference, $5 \times 10^{-8}$, is that rounding. Three independent implementations, in two compiled languages and a spreadsheet, agree, and all three agree with the closed forms that Lean proved.
 
 ## Exercise
 

@@ -2,7 +2,7 @@
 
 This chapter is entirely on the second shelf. George Macdonald (1903–1967), in papers of the early 1950s and in his book *The Epidemiology and Control of Malaria* (1957), recast Ross's threshold as a *reproduction rate*: the number of new infections that arise, in a population with no immunity, from one infection, after the full cycle through the mosquito. It is from this line of work, joined later by the general theory of the reproduction number for structured populations, that the symbol $R_0$ and its control arguments come. Neither Macdonald's 1952 paper nor his 1957 book is on the house shelf (the paper has no free text, and the book is still in copyright). What we say about Macdonald is therefore taken from the open-access history by Smith et al. (2012), which is on the shelf, and the model below is a modern textbook model in the Ross–Macdonald family, not a transcription of Macdonald's pages. In particular we leave out the factor $e^{-\mu n}$ (the probability that a mosquito survives the parasite's incubation period of $n$ days), which Macdonald included and which makes mosquito survival matter even more than it does here.
 
-The Lean file is `EpiLean/RossMacdonald.lean`, the Fortran `fortran/rossmac.f90`, the workbook *Sheet MosquitoMan* and *Sheet R0_Macdonald*.
+The Lean file is `EpiLean/RossMacdonald.lean`, the Fortran `fortran/rossmac.f90`, the C++ `cpp/rossmac.cpp`, the workbook *Sheet MosquitoMan* and *Sheet R0_Macdonald*.
 
 ## The model
 
@@ -102,6 +102,14 @@ Read `ngm_eigen` as: the vector $(\sqrt u, \sqrt v)$ is multiplied by $\sqrt{uv}
 `rossmac.f90` takes daily Euler steps of the two equations for 600 days, for two mosquito densities, with $a = 0.3$, $b = c = 0.5$, $r = 0.05$ and $\mu = 0.1$ per day. These are illustrative values, not measurements:
 
 {{fortran rossmac.f90 lines 17-24}}
+
+The C++ program keeps the same rates in a `Params` struct, which also knows $R_0$ and the endemic formula `xStar` from Chapter 5's Lean file, and takes the same Euler step:
+
+{{cpp rossmac.cpp lines 10-23}}
+
+{{cpp rossmac.cpp lines 39-46}}
+
+The two programs print in the same format, and their output is identical:
 
 {{output rossmac}}
 

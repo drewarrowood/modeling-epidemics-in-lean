@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the monograph: expand {{lean ...}}, {{fortran ...}}, {{output ...}},
+"""Assemble the monograph: expand {{lean ...}}, {{fortran ...}}, {{cpp ...}}, {{output ...}},
 {{include ...}} placeholders from the real, compiled sources, then run pandoc."""
 import re, subprocess, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -38,6 +38,10 @@ def repl(m):
         a, b = map(int, parts[3].split("-"))
         src = (ROOT / "fortran" / parts[1]).read_text().splitlines()[a-1:b]
         return "```fortran\n" + "\n".join(src) + "\n```"
+    if parts[0] == "cpp":
+        a, b = map(int, parts[3].split("-"))
+        src = (ROOT / "cpp" / parts[1]).read_text().splitlines()[a-1:b]
+        return "```cpp\n" + "\n".join(src) + "\n```"
     if parts[0] == "output":
         out = (ROOT / "fortran" / "run_output.txt").read_text()
         sec = out.split("=== " + parts[1] + "\n")[1].split("\n=== ")[0].rstrip()

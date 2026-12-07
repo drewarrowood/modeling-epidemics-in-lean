@@ -1,0 +1,31 @@
+C++ vs Fortran (same algorithms, IEEE double)
+
+run_output.txt: identical (byte-for-byte)
+
+Data files, parsed as floats:
+  ross_static.dat   101 rows, max |C++ − Fortran| = 0
+  generations.dat    41 rows, max |C++ − Fortran| = 0
+  sir.dat           241 rows, max |C++ − Fortran| = 0
+  rossmac.dat       601 rows, max |C++ − Fortran| = 0
+
+Key values (C++ = Fortran):
+  coefficient N'r/(f f')          6.5592960E-09
+  critical BC at b' = 1e-4        0.6559296
+  critical BC at b' = 1e-5        65.59296
+  sum of q=0.8 generations 0..39  499.933539  (< 500)
+  S0*beta/gamma                   1.9980
+  RK4 peak I                      0.153925 at t = 27.0
+  RK4 final R(120)                0.797153
+  Euler final R(120)              0.804301
+  x* and x(600) at m = 1          0.583333
+  R0 at m = 0.15 / m = 1          0.6750 / 4.5000
+  R0 at a, a/2, a/4 (m = 1)       4.5000, 1.1250, 0.2812
+
+Largest |C++ − Fortran| over all printed and data-file numbers: 0
+  (the two programs produced identical output files)
+
+Three-way with Excel (epidemics-workbook.xlsx, LibreOffice recalc):
+  The workbook matches the compiled output to the seven decimals those
+  files print. The largest |xlsx − Fortran| (hence |xlsx − C++|) is
+  5.00e-08, which is the rounding of the seven-decimal output files.
+  See workbook/check_vs_fortran.txt.

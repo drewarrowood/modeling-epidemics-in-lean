@@ -91,7 +91,11 @@ The same numbers by Fortran. The program uses double precision (`real64` from th
 
 {{fortran ross_static.f90 lines 1-25}}
 
-Its output:
+The C++ program `cpp/ross_static.cpp` packages those constants in a `struct` and does the same arithmetic:
+
+{{cpp ross_static.cpp lines 11-24}}
+
+The two programs print in the same format, and their output is identical:
 
 {{output ross_static}}
 

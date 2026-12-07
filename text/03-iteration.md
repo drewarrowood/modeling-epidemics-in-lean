@@ -79,15 +79,17 @@ Now the threshold. If $\beta \le \gamma$, each step can only lower $x$:
 
 {{lean Iteration.lean theorem endemic_pos_iff}}
 
-## The same models in Fortran
+## The same models in Fortran and C++
 
-The Lean theorems say what *must* happen. To see what *does* happen for particular numbers, we iterate in Fortran. The main loop is a direct transcription of the recursions; the SIS step is a `pure` internal function:
+The Lean theorems say what *must* happen. To see what *does* happen for particular numbers, we iterate in Fortran and again in C++. The main loop is a direct transcription of the recursions; the SIS step is a `pure` internal function in Fortran and an ordinary function in C++:
 
 {{fortran generations.f90 lines 12-20}}
 
 {{fortran generations.f90 lines 37-41}}
 
-The program also tests, with Fortran's whole-array comparison `all(lo(1:) <= lo(:nmax-1))`, that the sub-threshold sequences never increase. Output:
+{{cpp generations.cpp lines 14-31}}
+
+The Fortran program also tests, with the whole-array comparison `all(lo(1:) <= lo(:nmax-1))`, that the sub-threshold sequences never increase; the C++ does the same with `std::is_sorted`. The two programs print in the same format, and their output is identical:
 
 {{output generations}}
 
@@ -95,7 +97,7 @@ Each line ties back to a theorem. With $q = 0.8$ the cases fall by a factor of a
 
 ![Left: the linear generation model below and above threshold (log scale). Right: discrete SIS, $\gamma = 0.1$, $h = 1$. Computed by `generations.f90`.](../figures/generations.pdf){width=100%}
 
-Notice the division of labour. Fortran's `T` for "non-increasing" is a check of 40 particular numbers in floating point; the Lean theorem is a statement about every $n$, every admissible $\beta \le \gamma$ and every starting value, in exact arithmetic. The Fortran run cannot prove the theorem, but it can catch a theorem that was stated wrongly: if the simulation had risen, the hypotheses would have to be wrong somewhere.
+Notice the division of labour. The compiled programs' `T` for "non-increasing" is a check of 40 particular numbers in floating point; the Lean theorem is a statement about every $n$, every admissible $\beta \le \gamma$ and every starting value, in exact arithmetic. The numerical run cannot prove the theorem, but it can catch a theorem that was stated wrongly: if the simulation had risen, the hypotheses would have to be wrong somewhere.
 
 *Sheet MosquitoMan* of the workbook iterates a two-population version of the same idea (humans and mosquitoes), which we will meet properly in Chapter 5.
 
