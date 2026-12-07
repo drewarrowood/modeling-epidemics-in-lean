@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language SYSTEM "language.dtd">
+<language name="Lean" section="Sources" version="1" kateversion="5.0" extensions="*.lean" mimetype="text/x-lean">
+  <highlighting>
+    <list name="keywords">
+      <item>theorem</item><item>lemma</item><item>def</item><item>example</item><item>structure</item>
+      <item>where</item><item>namespace</item><item>end</item><item>variable</item><item>import</item>
+      <item>noncomputable</item><item>by</item><item>fun</item><item>with</item><item>have</item>
+      <item>show</item><item>let</item><item>if</item><item>then</item><item>else</item><item>open</item>
+      <item>match</item><item>at</item><item>set</item><item>from</item>
+    </list>
+    <list name="tactics">
+      <item>rfl</item><item>simp</item><item>ring</item><item>linarith</item><item>nlinarith</item>
+      <item>positivity</item><item>norm_num</item><item>field_simp</item><item>unfold</item><item>rw</item>
+      <item>exact</item><item>apply</item><item>intro</item><item>constructor</item><item>induction</item>
+      <item>convert</item><item>refine</item><item>obtain</item><item>rcases</item><item>subst</item>
+      <item>simpa</item><item>simp_rw</item><item>sorry</item><item>using</item><item>rwa</item>
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="Block" char="/" char1="-" beginRegion="c"/>
+        <Detect2Chars attribute="Comment" context="Line" char="-" char1="-"/>
+        <DetectChar attribute="String" context="Str" char="&quot;"/>
+        <RegExpr attribute="Preprocessor" context="#stay" String="#[a-z]+"/>
+        <RegExpr attribute="Attribute" context="#stay" String="@\[[^\]]*\]"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="Function" context="#stay" String="tactics"/>
+        <RegExpr attribute="Decimal" context="#stay" String="\b[0-9][0-9.e\-]*\b"/>
+      </context>
+      <context name="Block" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars attribute="Comment" context="#pop" char="-" char1="/" endRegion="c"/>
+      </context>
+      <context name="Line" attribute="Comment" lineEndContext="#pop"/>
+      <context name="Str" attribute="String" lineEndContext="#stay">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Function" defStyleNum="dsFunction"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal"/>
+      <itemData name="Preprocessor" defStyleNum="dsPreprocessor"/>
+      <itemData name="Attribute" defStyleNum="dsAttribute"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments><comment name="singleLine" start="--"/><comment name="multiLine" start="/-" end="-/"/></comments>
+    <keywords casesensitive="1" weakDeliminator="_'.!?"/>
+  </general>
+</language>

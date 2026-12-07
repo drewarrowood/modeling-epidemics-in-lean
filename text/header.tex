@@ -1,0 +1,11 @@
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+\fvset{breaklines=true}
+\usepackage{xcolor}
+\definecolor{shadecolor}{RGB}{246,246,240}
+\usepackage{etoolbox}
+\AtBeginEnvironment{quote}{\itshape\color{black!75}}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{12pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{20pt}{24pt}
+\setlength{\emergencystretch}{3em}

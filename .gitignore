@@ -1,0 +1,28 @@
+# Lean / Lake
+.lake/
+*.olean
+*.ilean
+*.trace
+.cache/
+
+# Fortran build artefacts (keep sources, Makefile, plots.gp, run_output.txt)
+fortran/ross_static
+fortran/generations
+fortran/sir
+fortran/rossmac
+fortran/limits
+fortran/*.dat
+fortran/*.mod
+fortran/*.o
+*.exe
+
+# Generated / local
+workbook/images/
+build_output.txt
+*.aux
+*.log
+*.toc
+*.out
+*.synctex.gz
+.DS_Store
+*~

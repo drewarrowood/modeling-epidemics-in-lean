@@ -1,0 +1,8 @@
+Ross1911 BC(b'=1e-4)  xlsx=0.6559296  fortran=0.6559296
+Ross1911 BC(b'=1e-5)  xlsx=65.59296  fortran=65.59296
+Coefficient           xlsx=6.5592960e-09 fortran=6.5592960e-09
+MosquitoMan x(600) high m xlsx=0.583333 fortran=0.583333 x*=0.583333; max |diff| high=5.00e-08 low=4.99e-08
+R0 low/high xlsx = 0.6750 / 4.5000
+SIR Euler: final R xlsx=0.804301 fortran=0.804301 ; max |diff| over all S,I,R = 5.00e-08 ; S0*beta/gamma=1.9980
+SIR Euler peak I xlsx=0.158542 ; V start 1.000500 end 1.011289
+R0_Macdonald: R0=4.5000 sqrt=2.1213 x*=0.583333 ; ratios [1, 0.4444, 0.25, 0.1111, 0.0625]

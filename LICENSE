@@ -1,0 +1,12 @@
+This repository uses two licences.
+
+- Text of the monograph (sources in text/, the PDF Modeling-Epidemics-in-Lean.pdf,
+  and the figures in figures/): Creative Commons Attribution 4.0 International
+  (CC BY 4.0). See LICENSE-CC-BY-4.0.txt.
+
+- Code (Lean sources in EpiLean/ and Exercises/, Fortran sources and Makefile
+  in fortran/, Python scripts in text/ and workbook/, and the live formulas
+  of epidemics-workbook.xlsx): the MIT License. See LICENSE-MIT.txt.
+
+Explanatory labels in the workbook follow the text licence; the formulas follow
+the code licence.
